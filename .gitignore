@@ -1,0 +1,6 @@
+/__pycache__
+/firmware/*
+/config.yaml
+/database.sqlite
+/locale
+/venv

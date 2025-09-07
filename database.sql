@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS devices;
+
+CREATE TABLE devices (
+	mac VARCHAR(12),
+	deviceid VARCHAR(255),
+	model VARCHAR(255),
+	addresses VARCHAR(255),
+	"updated" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY("mac")
+);

@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section id="phones">
+	<h2>Phones</h2>
+	<div class="overflow-auto">
+		<table class="striped">
+			<thead>
+				<tr>
+					<th scope="col">MAC</th>
+					<th scope="col">Model</th>
+					<th scope="col">Name</th>
+					<th scope="col">Extension</th>
+					<th scope="col">Address(es)</th>
+					<th scope="col">Heartbeat</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for mac, phone in config.users.items() %}
+					{% set dbdevice = db | selectattr("mac", "equalto", mac) | first | default(none) %}
+					<tr>
+						<td><a href="/manage/{{ mac }}">{{ mac }}</a></td>
+						<td>{{ phone.model }}</td>
+						<td>{{ phone.name }}</td>
+						<td>{{ phone.extension }}</td>
+						<td>
+							{% if dbdevice %}
+								{% for address in dbdevice.addresses %}
+									<a href="http://{{ address}}"">{{ address }}</a>
+								{% endfor %}										
+							{% endif %}
+						</td>
+						<td {% if dbdevice.stale %}style="color:orange;"{% endif %}>
+							{{ dbdevice.updated }}
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+{% endblock %}

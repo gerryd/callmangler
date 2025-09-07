@@ -1,0 +1,44 @@
+---
+
+database: database.sqlite
+
+company_name: Dalificom Inc
+
+config_server:
+  hostname: 172.22.12.30
+  port: 6970
+
+# this is only for cdplistener
+bind_interfaces:
+  - ens18
+
+pbx_server: pbx.dalificom.net
+ntp_server: 203.0.113.24
+nat_address: 198.51.100.42
+
+ssh_username: someuser
+ssh_password: apassword
+
+# the key is the MAC address of the phone, without colons, in lowercase
+# "name" is maximum 12 characters!
+# working models: 7945, 7965, 8961
+# lines is a list of softkeys, if using an addon, it just counts up from the phones' lines
+
+users:
+  7b24fc85a34b:
+    model: 7945
+    name: My Phone
+    username: sipuser
+    password: hunter2
+    extension: 42
+    addons:
+      - 7916
+    lines:
+      - type: speeddial
+        label: Other guy
+        number: 24
+    disable_speaker: true
+
+phonebook:
+  - name: Marcel
+    number: 027671234

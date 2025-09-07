@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+{% set user = config.users[phoneid] %}
+{% set dbdevice = db | selectattr("mac", "equalto", phoneid) | first | default(none) %}
+
+<section id="phones">
+	<h2>Phone: {{ phoneid }}</h2>
+	<p>
+		<a href="/manage">&lt;&lt; Back to overview</a>
+	</p>
+
+	<article>
+		<h2>Settings</h2>
+		<ul>
+			<li><b>name:</b> {{ user.name }}</li>
+			<li><b>mac:</b> {{ phoneid }}</li>
+			<li><b>model:</b> {{ user.model }}</li>
+			<li><b>username:</b> {{ user.username }}</li>
+			<li><b>extension:</b> {{ user.extension }}</li>
+			<li><b>speaker:</b> {% if user.disable_speaker %}disabled{% else %}enabled{% endif %}</li>
+		</ul>
+	</article>
+
+	<article>
+		<h2>Info</h2>
+
+		<ul>
+			<li><b>last seen:</b> {{ dbdevice.updated }} {% if dbdevice.stale %}<b>STALE!</b>{% endif %}</li>
+			<li><b>config:</b> <a href="/SEP{{ phoneid|upper }}.cnf.xml">SEP{{ phoneid|upper }}.cnf.xml</a></li>
+			<li><b>web:</b>	{% for address in dbdevice.addresses %}	<a href="http://{{ address }}">{{ address }}</a> {% endfor %} </li>
+		</ul>
+	</article>
+
+
+	<article>
+        <h2>Actions</h2>
+
+		{% if not dbdevice or dbdevice.stale %}
+			<p>
+				Actions are not available as this device hasn't been seen recently.
+			</p>
+		{% elif user.model == 8961 %}
+			<p>
+				This model needs to be rebooted over SSH. This is slow and error prone.
+			</p>
+		{% endif %}
+
+        <p class="grid">
+			<button onclick="location.href='/manage/{{ phoneid }}/reboot';" {% if not dbdevice or dbdevice.stale %}disabled{% endif %}>Reboot</button>
+			<button onclick="location.href='/manage/{{ phoneid }}/screenshot';" {% if not dbdevice or dbdevice.stale %}disabled{% endif %} class="secondary">Screenshot</button>
+        </p>
+	</article>
+</section>
+{% endblock %}

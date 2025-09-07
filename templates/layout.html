@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="color-scheme" content="light dark">
+		<title>Call Mangler</title>
+		<link rel="stylesheet" href="{{ url_for('static', filename='pico.min.css') }}">
+		<link rel="icon" href="data:image/png;base64,iVBORw0KGgo=">
+	</head>
+	<body>
+		<header class="container">
+			<hgroup>
+				<h1>Call Mangler</h1>
+				<p>Make obsolete Cisco phones do something useful.</p>
+			</hgroup>
+		</header>
+		<main class="container">
+			{% block content %}{% endblock content %}
+		</main>
+	</body>
+</html>

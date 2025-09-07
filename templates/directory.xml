@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{#
+this is 7900-series specific, perhaps other series are happy with receiving the contacts here directly
+https://usecallmanager.nz/phone-services-xml.html#directoryURL says
+
+directoryURL
+The URL accessed when the directories or contacts button is pressed. If you are using the example phone services above the URL would be http://HOST/directory.
+
+Note: The 7900 series requires a <CiscoIPPhoneMenu> containing a <MenuItem> link to the directory list as the first response, the example phone services URL would be http://HOST/directory/79xx.
+
+#}
+
+{% if display == 'menu' %}
+<CiscoIPPhoneMenu>
+	<Title>Directories</Title>
+	<Prompt>Select a directory</Prompt>
+	<MenuItem>
+		<Name>{{ company_name }} directory</Name>
+		<URL>http://{{ config['config_server']['hostname'] }}:{{ config['config_server']['port'] }}/directory.xml</URL>
+	</MenuItem>
+</CiscoIPPhoneMenu>
+{% else %}
+<CiscoIPPhoneDirectory>
+	<Title>{{ company_name }} directory</Title>
+	<Prompt></Prompt>
+
+	{% for phone_id, user in config['users'].items() %}
+		<DirectoryEntry>
+			<Name>{{ user.name }}</Name>
+			<Telephone>{{ user.extension }}</Telephone>
+		</DirectoryEntry>
+	{% endfor %}
+
+	{% for entry in config['phonebook'] %}
+		<DirectoryEntry>
+			<Name>{{ entry.name }}</Name>
+			<Telephone>{{ entry.number }}</Telephone>
+		</DirectoryEntry>
+	{% endfor %}
+</CiscoIPPhoneDirectory>
+{% endif %}
