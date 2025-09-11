@@ -217,14 +217,14 @@
 		<daysDisplayNotActive>1,2,3,4,5,6,7</daysDisplayNotActive>
 		<displayOnTime>10:00</displayOnTime>
 		<displayOnTimeout>10:01</displayOnTimeout>
-		<displayOnDuration>00:30</displayOnDuration>
-		<displayIdleTimeout>00:30</displayIdleTimeout>
+		<displayOnDuration>00:05</displayOnDuration>
+		<displayIdleTimeout>00:05</displayIdleTimeout>
 		<displayOnWhenIncomingCall>1</displayOnWhenIncomingCall>
 		<daysBacklightNotActive></daysBacklightNotActive>
 		<backlightOnTime>10:00</backlightOnTime>
 		<backlightOnTimeout>10:01</backlightOnTimeout>
-		<backlightOnDuration>00:30</backlightOnDuration>
-		<backlightIdleTimeout>00:30</backlightIdleTimeout>
+		<backlightOnDuration>00:05</backlightOnDuration>
+		<backlightIdleTimeout>00:05</backlightIdleTimeout>
 		<backlightOnWhenIncomingCall>1</backlightOnWhenIncomingCall>
 		<recordingTone>0</recordingTone>
 		<recordingToneLocalVolume>100</recordingToneLocalVolume>

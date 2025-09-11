@@ -21,7 +21,9 @@ ssh_password: apassword
 
 # the key is the MAC address of the phone, without colons, in lowercase
 # "name" is maximum 12 characters!
+# "password" is maximum 16 characters on some phones, 7945/7965 seem fine with longer
 # working models: 7945, 7965, 8961
+# working addons: 7916
 # lines is a list of softkeys, if using an addon, it just counts up from the phones' lines
 
 users:

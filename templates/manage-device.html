@@ -33,9 +33,8 @@
 		</ul>
 	</article>
 
-
 	<article>
-        <h2>Actions</h2>
+		<h2>Actions</h2>
 
 		{% if not dbdevice or dbdevice.stale %}
 			<p>
@@ -47,10 +46,183 @@
 			</p>
 		{% endif %}
 
-        <p class="grid">
+		<p class="grid">
 			<button onclick="location.href='/manage/{{ phoneid }}/reboot';" {% if not dbdevice or dbdevice.stale %}disabled{% endif %}>Reboot</button>
 			<button onclick="location.href='/manage/{{ phoneid }}/screenshot';" {% if not dbdevice or dbdevice.stale %}disabled{% endif %} class="secondary">Screenshot</button>
-        </p>
+		</p>
+	</article>
+
+	<script>
+		function log(text) {
+			const keylog = document.getElementById("keylog");
+			const now = new Date();
+			const timeString = now.toLocaleTimeString('en-GB');
+			const entry = `[${timeString}] ` + text;
+			const line = document.createElement("div");
+			line.textContent = entry;
+			keylog.prepend(line);
+			keylog.scrollTop = 0;
+		}
+
+		refresh_screenshot_requests = 0;
+		refresh_screenshot_running = false;
+		function refresh_screenshot() {
+			if (refresh_screenshot_running) {
+				console.log('queued one more refresh')
+				refresh_screenshot_requests++;
+				return
+			}
+
+			log('refreshing screenshot')
+			refresh_screenshot_running = true
+
+			const screenshot = document.getElementById("screenshot");
+
+			screenshot.style.filter = "grayscale(100%) opacity(70%)";
+			const src = screenshot.getAttribute("src").split("?")[0];
+			screenshot.src = src + "?t=" + Date.now();
+
+			screenshot.onload = () => {
+				screenshot.style.filter = "";
+				refresh_screenshot_running = false
+
+				if (refresh_screenshot_requests > 0) {
+					refresh_screenshot_requests = 0
+					console.log('doing one more refresh')
+					refresh_screenshot()
+				}
+			};
+		}
+
+		document.addEventListener("DOMContentLoaded", () => {
+			const keypads = document.querySelectorAll(".keypad");
+
+			keypads.forEach(keypad => {
+				const keys = keypad.querySelectorAll("[data-key]");
+				keys.forEach(el => {
+					el.addEventListener("click", () => {
+						const keyValue = el.getAttribute("data-key");
+						const url = `/manage/{{ phoneid }}/sendkey/${encodeURIComponent(keyValue)}`;
+
+						log('sent ' + keyValue)
+
+						setTimeout(function() { refresh_screenshot(); }, 1000);
+
+						fetch(url, {
+							method: "GET",
+						}).catch(err => console.error("Request failed:", err));
+					});
+				});
+			});
+		});
+	</script>
+
+	<article>
+		<h2>Remote control</h2>
+
+		<div class="grid">
+			<div class="centered">
+				<div class="keypad">
+					<div class="grid">
+						<div data-key="VolDwn">Vol down</div>
+						<div data-key="Settings">Settings</div>
+						<div data-key="VolUp">Vol up</div>
+						<div data-key=""></div>
+					</div>
+
+					<div class="grid">
+						<div data-key="KeyPad1">1</div>
+						<div data-key="KeyPad2">2</div>
+						<div data-key="KeyPad3">3</div>
+						<div data-key="NavBack">Back</div>
+					</div>
+
+					<div class="grid">
+						<div data-key="KeyPad4">4</div>
+						<div data-key="KeyPad5">5</div>
+						<div data-key="KeyPad6">6</div>
+						<div data-key=""></div>
+					</div>
+
+					<div class="grid">
+						<div data-key="KeyPad7">7</div>
+						<div data-key="KeyPad8">8</div>
+						<div data-key="KeyPad9">9</div>
+						<div data-key=""></div>
+					</div>
+
+					<div class="grid">
+						<div data-key="KeyPadStar">*</div>
+						<div data-key="KeyPad0">0</div>
+						<div data-key="KeyPadPound">#</div>
+						<div data-key=""></div>
+					</div>
+
+					<div class="grid">
+						<div data-key="Soft1">Soft 1</div>
+						<div data-key="Soft2">Soft 2</div>
+						<div data-key="Soft3">Soft 3</div>
+						<div data-key="Soft4">Soft 4</div>
+					</div>
+
+					<div class="grid">
+						<div data-key=""></div>
+						<div data-key="NavUp">Up</div>
+						<div data-key=""></div>
+						<div data-key=""></div>
+					</div>
+					<div class="grid">
+						<div data-key="NavLeft">Left</div>
+						<div data-key="NavSelect">Select</div>
+						<div data-key="NavRight">Right</div>
+						<div data-key=""></div>
+					</div>
+					<div class="grid">
+						<div data-key=""></div>
+						<div data-key="NavDwn">Down</div>
+						<div data-key=""></div>
+						<div data-key=""></div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="centered">
+					<img id="screenshot" src="/manage/{{ phoneid }}/screenshot">
+				</div>
+				<div class="grid centered">
+					<div><a href="javascript:refresh_screenshot()">refresh</a></div>
+				</div>
+				<div id="keylog"></div>
+			</div>
+		</div>
 	</article>
 </section>
 {% endblock %}
+{#
+AppMenu
+Directories
+Feature1 to Feature120
+FixedFeature1 to 3
+Headset
+Hold
+Info
+KeyPad0 to KeyPad9
+KeyPadPound
+KeyPadStar
+Line1 to Line120
+Messages
+Mute
+NavBack
+NavUp
+NavDwn
+NavLeft
+NavRight
+NavSelect
+Release
+Services
+Settings
+Soft1 to Soft5
+Speaker
+VolDwn
+VolUp
+#}

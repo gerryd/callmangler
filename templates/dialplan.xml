@@ -1,6 +1,6 @@
 <DIALTEMPLATE>
   <TEMPLATE MATCH="1.." Timeout="0"/>
-  <TEMPLATE MATCH="5.." Timeout="0"/>
+  <TEMPLATE MATCH="5..." Timeout="0"/>
   <TEMPLATE MATCH="6.." Timeout="0"/>
   <TEMPLATE MATCH="7.." Timeout="0"/>
   <TEMPLATE MATCH="0*" Timeout="2"/>

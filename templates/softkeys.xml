@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <softKeyCfg>
-	<versionStamp>0200d4f8-e302-4315-b91e-9490e0b37fc5</versionStamp>
+	<versionStamp>1</versionStamp>
 	<typeSoftKey>
 		<softKeyDef keyID="Undefined">
 			<tag>0</tag>
@@ -184,10 +184,12 @@
 		</softKeySet>
 		<softKeySet id="On Hold">
 			<softKey keyID="Resume" />
+			<softKey keyID="EndCall" />
 			<softKey keyID="NewCall" />
 		</softKeySet>
 		<softKeySet id="Ring In">
 			<softKey keyID="Answer" />
+			<softKey keyID="EndCall" />
 		</softKeySet>
 	</softKeySets>
 </softKeyCfg>

@@ -15,23 +15,23 @@ Note: The 7900 series requires a <CiscoIPPhoneMenu> containing a <MenuItem> link
 	<Title>Directories</Title>
 	<Prompt>Select a directory</Prompt>
 	<MenuItem>
-		<Name>{{ company_name }} directory</Name>
+		<Name>{{ config.company_name }} directory</Name>
 		<URL>http://{{ config['config_server']['hostname'] }}:{{ config['config_server']['port'] }}/directory.xml</URL>
 	</MenuItem>
 </CiscoIPPhoneMenu>
 {% else %}
 <CiscoIPPhoneDirectory>
-	<Title>{{ company_name }} directory</Title>
+	<Title>{{ config.company_name }} directory</Title>
 	<Prompt></Prompt>
 
-	{% for phone_id, user in config['users'].items() %}
+	{% for phone_id, user in config.users.items() %}
 		<DirectoryEntry>
 			<Name>{{ user.name }}</Name>
 			<Telephone>{{ user.extension }}</Telephone>
 		</DirectoryEntry>
 	{% endfor %}
 
-	{% for entry in config['phonebook'] %}
+	{% for entry in config.phonebook %}
 		<DirectoryEntry>
 			<Name>{{ entry.name }}</Name>
 			<Telephone>{{ entry.number }}</Telephone>

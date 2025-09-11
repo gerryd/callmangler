@@ -59,6 +59,20 @@ def get_phone_address(phoneid):
 
 	return address
 
+def send_key(phoneid, key):
+	address = get_phone_address(phoneid)
+	url = 'http://{0}/CGI/Execute'.format(address)
+
+	auth = urllib.request.HTTPPasswordMgrWithDefaultRealm()
+	auth.add_password(None, url, 'someuser', 'somepassword')
+	auth_handler = urllib.request.HTTPBasicAuthHandler(auth)
+	opener = urllib.request.build_opener(auth_handler)
+	urllib.request.install_opener(opener)
+
+	data = "XML=<CiscoIPPhoneExecute><ExecuteItem URL=\"Key:{0}\"/></CiscoIPPhoneExecute>".format(key).encode('utf-8')
+	req = urllib.request.Request(url, data=data)
+	urllib.request.urlopen(req)
+
 #
 # Request handlers
 #
@@ -71,6 +85,22 @@ def handle_root():
 def handle_favicon():
 	# I got annoyed at the constant 404s in the log
 	return Response(base64.b64decode('AAABAAEAAQEAAAEAIAAwAAAAFgAAACgAAAABAAAAAgAAAAEAIAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAD/////AAAAAA=='), mimetype='image/x-icon')
+
+@app.route('/asterisk/config/pjsip')
+def handle_asterisk_pjsip():
+	render = render_template('pjsip.conf')
+
+	response = Response(render)
+	response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+	return response
+
+@app.route('/asterisk/config/extensions')
+def handle_asterisk_extensions():
+	render = render_template('extensions.conf')
+
+	response = Response(render)
+	response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+	return response
 
 @app.route('/manage')
 @app.route('/manage/<phoneid>')
@@ -98,9 +128,6 @@ def handle_manage(phoneid = None):
 
 @app.route('/manage/<phoneid>/reboot')
 def handle_manage_reboot(phoneid):
-	address = get_phone_address(phoneid)
-	url = 'http://{0}/CGI/Execute'.format(address)
-
 	keys =[
 		'NavBack',
 		'NavBack',
@@ -113,17 +140,8 @@ def handle_manage_reboot(phoneid):
 		'KeyPadStar'
 	]
 
-	auth = urllib.request.HTTPPasswordMgrWithDefaultRealm()
-	auth.add_password(None, url, 'someuser', 'somepassword')
-	auth_handler = urllib.request.HTTPBasicAuthHandler(auth)
-	opener = urllib.request.build_opener(auth_handler)
-	urllib.request.install_opener(opener)
-
 	for key in keys:
-		data = "XML=<CiscoIPPhoneExecute><ExecuteItem URL=\"Key:{0}\"/></CiscoIPPhoneExecute>".format(key).encode('utf-8')
-		req = urllib.request.Request(url, data=data)
-		urllib.request.urlopen(req)
-
+		send_key(phoneid, key)
 		time.sleep(0.2)
 
 	return render_template_string('command sent to device')
@@ -142,18 +160,10 @@ def handle_manage_screenshot(phoneid):
 
 	return Response(response.read(), mimetype=response.headers['Content-Type'])
 
-@app.route('/manage/<phoneid>/lastlog')
-def handle_lastlog(phoneid):
-	address = get_phone_address(phoneid)
-	url = 'http://{0}/CGI/Java/Serviceability?adapter=device.statistics.consolelog'.format(address)
-
-	with urllib.request.urlopen(url) as response:
-		body = response.read()
-
-	print(body)
-
-	return render_template_string('a')
-
+@app.route('/manage/<phoneid>/sendkey/<key>')
+def handle_manage_sendkey(phoneid, key):
+	send_key(phoneid, key)
+	return render_template_string('key sent to device')
 
 
 # Provisioning stuff
@@ -203,10 +213,14 @@ def handle_firmware(version):
 	match = re.search(r'\d+', request.path)
 	version = match.group()
 
-	if int(version) in [45, 65, 435, 436]:
-		model = '7945-7965'
-	elif int(version) == 16:
+	if int(version) == 16:
 		model = '7916'
+	elif int(version) in [42, 62, 404, 434]:
+		model = '7942-7962'
+	elif int(version) in [45, 65, 435, 436]:
+		model = '7945-7965'
+	elif int(version) in [75, 437]:
+		model = '7975'
 	elif int(version) in [8961, 540]:
 		model = '8961'
 	else:
@@ -274,7 +288,7 @@ def handle_locale_tone(filename = None, toneid = None):
 	return send_from_directory('locale/united_states', filename)
 
 @app.route('/Desktops/<size>/wallpaper.png')
-def handle_wallpaper(filename):
+def handle_wallpaper(size):
 	return send_from_directory('wallpapers', size + '.png')
 
 if __name__ == '__main__':
