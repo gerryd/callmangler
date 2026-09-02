@@ -85,7 +85,7 @@
 		<alwaysUsePrimeLine>false</alwaysUsePrimeLine>
 		<alwaysUsePrimeLineVoiceMail>false</alwaysUsePrimeLineVoiceMail>
 		<kpml>0</kpml>
-		<phoneLabel>{{ config_phone.name }}</phoneLabel>
+		<phoneLabel>{{ (config_phone.name | default('') | replace(' ', '') | replace('(', '') | replace(')', '') | replace('-', '') | replace('.', '') | replace('+', ''))[:12] }}</phoneLabel>
 		<stutterMsgWaiting>0</stutterMsgWaiting>
 		<callStats>true</callStats>
 		<offhookToFirstDigitTimer>15000</offhookToFirstDigitTimer>
@@ -93,9 +93,11 @@
 		<disableLocalSpeedDialConfig>false</disableLocalSpeedDialConfig>
 		<startMediaPort>16384</startMediaPort>
 		<stopMediaPort>32766</stopMediaPort>
+		{% if config['nat_address'] is defined %}
 		<natEnabled>true</natEnabled>
 		<natReceivedProcessing>true</natReceivedProcessing>
 		<natAddress>{{ config['nat_address'] }}</natAddress>
+		{% endif %}
 		<sipLines>
 			<line button="1" lineIndex="1">
 				<featureID>9</featureID>
@@ -103,7 +105,7 @@
 				<proxy>USECALLMANAGER</proxy>
 				<port>5060</port>
 				<name>{{ config_phone.username }}</name>
-				<displayName>{{ config_phone.name }}</displayName>
+				<displayName>{{ config_phone.name[:30] }}</displayName>
 				<autoAnswer>
 					<autoAnswerEnabled>0</autoAnswerEnabled>
 				</autoAnswer>

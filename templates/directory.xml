@@ -25,10 +25,12 @@ Note: The 7900 series requires a <CiscoIPPhoneMenu> containing a <MenuItem> link
 	<Prompt></Prompt>
 
 	{% for phone_id, user in config.users.items() %}
+		{% if loop.index < 32 %}
 		<DirectoryEntry>
-			<Name>{{ user.name }}</Name>
+			<Name>{{ (user.name) }}</Name>
 			<Telephone>{{ user.extension }}</Telephone>
 		</DirectoryEntry>
+		{% endif %}
 	{% endfor %}
 
 	{% for entry in config.phonebook %}

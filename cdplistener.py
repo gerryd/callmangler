@@ -60,6 +60,8 @@ def handle_cdp(packet):
 		if len(info['addresses']) == 0:
 			return
 
+		print(f"received CDP from ", info['deviceID'][3:].lower(), " at IP ", json.dumps(info['addresses']))
+
 		connection = sqlite3.connect(config['database'])
 		cursor = connection.cursor()
 
